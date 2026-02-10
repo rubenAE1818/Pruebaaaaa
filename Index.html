@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Test Subestaciones (más difícil, hasta 270) – 20 preguntas</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background:#06080d; color:#e8eef6; }
+  header { padding: 18px 16px; position: sticky; top: 0; background: rgba(6,8,13,.92); backdrop-filter: blur(8px); border-bottom: 1px solid #1f2a37; }
+  h1 { font-size: 18px; margin: 0 0 6px 0; }
+  .sub { font-size: 13px; opacity: .85; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+  .card { background:#0c1220; border:1px solid #1f2a37; border-radius: 14px; padding: 14px 14px; margin: 12px 0; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
+  .qtitle { font-weight: 650; margin-bottom: 10px; line-height: 1.35; }
+  .choices { display: grid; gap: 8px; }
+  .choice { border:1px solid #2b3647; border-radius: 12px; padding: 10px 10px; cursor: pointer; transition: transform .03s ease, background .15s ease, border-color .15s ease; }
+  .choice:hover { transform: translateY(-1px); background:#101a31; }
+  .choice.selected { border-color: #6b7280; }
+  .choice.correct { border-color: #1f8a4c; background: rgba(31,138,76,.16); }
+  .choice.wrong { border-color: #b42318; background: rgba(180,35,24,.14); }
+  .meta { display:flex; gap:10px; align-items:center; justify-content: space-between; margin-top: 10px; }
+  .pill { font-size:12px; padding: 6px 10px; border-radius: 999px; border:1px solid #2b3647; opacity:.95; }
+  .explain { display:none; margin-top: 10px; padding: 10px; border-radius: 12px; border:1px dashed #2b3647; background: rgba(255,255,255,.03); }
+  .explain.show { display:block; }
+  .explain .t { font-weight: 700; margin-bottom: 6px; }
+  .row { display:flex; gap:10px; flex-wrap: wrap; }
+  button { border:1px solid #2b3647; background:#0c1220; color:#e8eef6; padding:10px 12px; border-radius: 12px; cursor:pointer; }
+  button:hover { background:#101a31; }
+  .primary { border-color:#3b82f6; }
+  .danger { border-color:#ef4444; }
+  .ok { border-color:#22c55e; }
+  .score { font-weight:700; }
+  footer { opacity:.75; font-size: 12px; padding: 14px 16px 40px; }
+  code { background: rgba(255,255,255,.06); padding:2px 6px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Test Subestaciones (más difícil, hasta 270) – 20 preguntas</h1>
+    <div class="sub">Sin abreviaturas ni siglas · 4 opciones · feedback inmediato · distribución de letras equilibrada ([5, 7, 4, 4])</div>
+    <div class="row" style="margin-top:10px;">
+      <span class="pill">Aciertos: <span id="okN" class="score">0</span></span>
+      <span class="pill">Fallos: <span id="badN" class="score">0</span></span>
+      <span class="pill">Sin contestar: <span id="naN" class="score">20</span></span>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <button class="primary" id="checkAll">Corregir todo</button>
+      <button id="resetQuiz">Reiniciar intento</button>
+      <button class="ok" id="exportWrong">Exportar fallos (JSON)</button>
+      <button class="danger" id="resetWrong">Reset historial de fallos</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" id="quiz"></div>
+
+<footer class="wrap">
+  <div class="card">
+    <div class="qtitle">Para repetir mañana</div>
+    <div>Cuando lo hagas, pulsa <b>Exportar fallos (JSON)</b> y pégame aquí el archivo. En el siguiente test incluiré más a menudo las preguntas que más falles.</div>
+  </div>
+</footer>
+
+<script>
+const QUESTIONS = [{"id": "Q1", "q": "En una subestación de tracción en corriente continua, ¿cuál es el motivo más sólido para exigir que el conjunto transformador–rectificador soporte una sobrecarga del ciento cincuenta por ciento durante dos horas y del trescientos por ciento durante cinco minutos?", "choices": ["Porque permite abrir seccionadores con corriente sin producir arco eléctrico", "Porque con esas sobrecargas se elimina el rizado de la tensión continua sin necesidad de bobina de alisamiento", "Porque el consumo de tracción varía con la circulación ferroviaria y aparecen picos de demanda que deben sostenerse sin pérdida de servicio", "Porque así se evita la formación de gases en el aceite del transformador y se protege el relé Buchholz"], "answer": 2, "explain": "Las sobrecargas exigidas responden a picos de demanda (arranques, aceleraciones y variación de tráfico). No eliminan rizado ni permiten maniobrar seccionadores en carga, y no están pensadas para sustituir protecciones internas del transformador."}, {"id": "Q2", "q": "Se instala una pantalla conectada a tierra entre el primario y el secundario de un transformador de potencia. ¿Qué problema eléctrico ayuda principalmente a mitigar?", "choices": ["El acoplamiento capacitivo entre devanados y la transmisión de perturbaciones y sobretensiones entre primario y secundario", "La necesidad de aumentar el número de pulsos del rectificador sin cambiar el transformador", "La pérdida de potencia por histéresis del núcleo magnético durante régimen nominal", "El desequilibrio de fases en baja tensión cuando se conectan cargas monofásicas"], "answer": 0, "explain": "La pantalla actúa como apantallamiento electrostático: reduce acoplamientos capacitivos y mejora el comportamiento frente a perturbaciones y sobretensiones. No corrige pérdidas del núcleo ni sirve para aumentar pulsos."}, {"id": "Q3", "q": "En un rectificador de potencia, ¿qué conjunto de componentes se asocia más directamente a la amortiguación de sobretensiones de maniobra sobre semiconductores?", "choices": ["Un seccionador de puesta a tierra con enclavamiento mecánico y detector de presencia de tensión", "Un conjunto resistencia–condensador dimensionado para limitar la rapidez de variación de tensión y amortiguar transitorios", "Un radiador metálico que aumenta la tensión continua media por efecto termoeléctrico", "Un relé Buchholz con conservador de aceite y válvula de alivio de sobrepresión"], "answer": 1, "explain": "Los conjuntos resistencia–condensador (amortiguadores) limitan transitorios y protegen los semiconductores. El relé Buchholz es de transformadores de aceite; la puesta a tierra y detectores son de aparamenta; el radiador disipa calor, no sube tensión."}, {"id": "Q4", "q": "En una instalación se indica que cada rama del rectificador incorpora un amortiguador resistencia–condensador con valores típicos cercanos a cero coma cuarenta y siete microfaradios y sesenta y ocho ohmios. ¿Cuál es la interpretación más razonable?", "choices": ["Es un circuito de medida para transformar corriente continua en corriente alterna a cincuenta hercios", "Es un sistema de carga lenta para baterías de ciento diez voltios en corriente continua", "Es un filtro de armónicos que elimina por completo el quinto y el séptimo armónico en el lado de corriente continua", "Es una red de amortiguación para reducir sobretensiones transitorias generadas en conexión y desconexión del rectificador"], "answer": 3, "explain": "Esos valores corresponden a redes de amortiguación para proteger semiconductores ante transitorios de maniobra. No son un filtro completo de armónicos, ni un convertidor de frecuencia, ni un cargador de baterías."}, {"id": "Q5", "q": "¿Cuál es la razón más directa para preferir un rectificador de doce pulsos frente a uno de seis pulsos en tracción en corriente continua?", "choices": ["Porque incrementa automáticamente la tensión continua al doble sin necesidad de transformador adecuado", "Porque convierte la frecuencia industrial en una frecuencia variable para controlar la tracción", "Porque reduce el rizado en la tensión continua y disminuye armónicos relevantes en el lado de corriente alterna, facilitando el filtrado", "Porque permite variar a voluntad el instante de conducción como haría un rectificador controlado por tiristores"], "answer": 2, "explain": "Doce pulsos: menor rizado y mejor comportamiento armónico. No implica control por sí mismo (eso sería un sistema controlado), no duplica tensión sin transformador, ni convierte frecuencia."}, {"id": "Q6", "q": "Un técnico intenta justificar que un seccionador puede abrir en carga “si hay fusibles rápidos”. ¿Cuál es la objeción técnica correcta?", "choices": ["El seccionador solo se usa en baja tensión, por lo que el argumento no aplica en subestaciones", "Los fusibles protegen frente a sobrecorriente, pero el seccionador no está diseñado para extinguir el arco de corte en carga y puede dañarse", "Los fusibles hacen innecesario el interruptor, ya que sustituyen su poder de corte", "Los fusibles solo funcionan en corriente alterna, por lo que en corriente continua nunca protegen"], "answer": 1, "explain": "El seccionador es un aparato de aislamiento, no de corte en carga. Aunque existan fusibles, abrir con corriente puede mantener arco y deteriorar contactos. Los fusibles sí funcionan en corriente continua en diseños adecuados, y no sustituyen al interruptor."}, {"id": "Q7", "q": "En tecnologías de interruptores, ¿qué combinación describe mejor una ventaja y un límite típico de los interruptores en vacío?", "choices": ["Ventaja: refrigeración por aceite natural y aire natural; límite: no puede instalarse en interior", "Ventaja: elimina por completo el arco eléctrico; límite: solo opera en corriente continua", "Ventaja: rigidez dieléctrica superior al hexafluoruro de azufre; límite: requiere red de aire comprimido", "Ventaja: equipo compacto y poco mantenimiento; límite: puede generar sobretensiones en circuitos con cargas inductivas"], "answer": 3, "explain": "El vacío ofrece buena extinción del arco en una cámara sellada y poco mantenimiento, pero puede inducir sobretensiones en cargas inductivas. Aire comprimido corresponde a interruptores neumáticos; aceite natural y aire natural es un tipo de refrigeración de transformadores."}, {"id": "Q8", "q": "¿Qué afirmación es más coherente con el papel de las baterías de ciento diez voltios en corriente continua en servicios auxiliares?", "choices": ["Se usan para elevar la tensión de baja tensión a alta tensión durante maniobras de emergencia", "Permiten mantener operativos control, protección y telemando cuando falla la alimentación en corriente alterna", "Alimentan directamente la catenaria durante picos de demanda para evitar sobrecargas del transformador", "Sirven para eliminar el rizado de la tensión de tracción sustituyendo la bobina de alisamiento"], "answer": 1, "explain": "Las baterías sostienen sistemas internos críticos (protecciones, mando, telemando). No alimentan tracción ni elevan tensiones de forma directa."}, {"id": "Q9", "q": "En un transformador en baño de aceite, ¿qué describe mejor el relé Buchholz?", "choices": ["Un dispositivo que ajusta la relación de transformación para mantener constante la tensión secundaria", "Un dispositivo de puesta a tierra que garantiza aislamiento visible del primario", "Un dispositivo que mide armónicos de corriente continua y manda disparo al rectificador", "Un dispositivo que detecta gases y oleadas de aceite asociadas a defectos internos, generando alarma y/o disparo"], "answer": 3, "explain": "El relé Buchholz se asocia a transformadores con conservador y sirve para detectar fallos internos (gases y oleadas). No regula relación de transformación ni es un dispositivo de puesta a tierra."}, {"id": "Q10", "q": "En aisladores, ¿qué diferencia mejor una descarga por contorneamiento de una descarga por perforación?", "choices": ["La perforación es superficial y reversible; el contorneamiento siempre destruye el aislador", "El contorneamiento se produce por la superficie del aislador; la perforación atraviesa el material del aislador", "El contorneamiento solo ocurre en vidrio; la perforación solo ocurre en porcelana", "El contorneamiento depende exclusivamente del viento; la perforación depende solo de la frecuencia"], "answer": 1, "explain": "Contorneamiento: descarga sobre superficie. Perforación: descarga interna que atraviesa el material y suele destruir el aislador."}, {"id": "Q11", "q": "¿Qué medida de diseño se usa con más frecuencia para adaptar aisladores a ambientes costeros o industriales con alta contaminación?", "choices": ["Elevar la frecuencia industrial para acortar el arco eléctrico", "Incrementar el número de fases del sistema para repartir la tensión", "Aumentar la distancia de fuga (línea de fuga específica) para dificultar la descarga por superficie", "Reducir la tensión nominal del sistema para disminuir la potencia de cortocircuito"], "answer": 2, "explain": "En contaminación se incrementa la línea de fuga para reducir la probabilidad de contorneamiento. Cambiar fases o frecuencia no es una medida de diseño de aisladores en este contexto."}, {"id": "Q12", "q": "En una subestación de corriente continua, ¿qué describe mejor el papel de la barra ómnibus?", "choices": ["Es el embarrado común de corriente continua desde el que se distribuye energía hacia los alimentadores de la línea aérea de contacto", "Es el punto de unión del aceite del transformador con el conservador para igualar presiones", "Es el cuadro general de baja tensión que alimenta iluminación, ventilación y tomas de corriente", "Es el embarrado de alta tensión que conecta la subestación con la red de transporte"], "answer": 0, "explain": "La barra ómnibus es el embarrado común de continua para distribuir a alimentadores. No pertenece al lado de alta tensión ni al cuadro de baja tensión, ni tiene relación con aceite."}, {"id": "Q13", "q": "En protecciones del rectificador, ¿cuál es la finalidad principal de los fusibles rápidos por rama (protistores)?", "choices": ["Proteger semiconductores frente a sobrecorrientes y cortocircuitos actuando con rapidez para limitar energía de defecto", "Crear aislamiento visible equivalente al de un seccionador en trabajos de mantenimiento", "Mejorar el factor de potencia del transformador de potencia mediante compensación reactiva", "Convertir un rectificador de seis pulsos en uno de doce pulsos"], "answer": 0, "explain": "Los fusibles rápidos protegen semiconductores limitando la energía de defecto. No corrigen factor de potencia, no sustituyen aislamiento visible ni cambian el número de pulsos."}, {"id": "Q14", "q": "Una instalación incorpora una pletina de cobre de veinte por cinco milímetros vinculada a bastidores metálicos del rectificador y a filtros de armónicos. ¿Qué función global cumple?", "choices": ["Crear un blindaje magnético para reducir pérdidas en el núcleo del transformador", "Conectar masas metálicas a un punto de referencia y a la red de tierras para evitar que queden energizadas, mejorando la seguridad", "Actuar como conductor principal de tracción para alimentar la catenaria sin necesidad de barra ómnibus", "Servir como resistencia de potencia para descargar el condensador de servicios auxiliares"], "answer": 1, "explain": "Esa pletina forma parte de la red de masas y la referencia a tierra, evitando tensiones peligrosas en partes metálicas. No es una resistencia de descarga, ni un conductor principal de tracción, ni un blindaje magnético."}, {"id": "Q15", "q": "¿Qué opción describe mejor la refrigeración “aceite natural, aire natural” en un transformador?", "choices": ["El aceite circula impulsado por bombas y el aire se renueva con ventiladores de alta potencia", "El calor se disipa exclusivamente mediante un circuito de agua presurizada en intercambiadores", "El aceite circula por convección natural y el calor se disipa al aire sin ventilación forzada", "El transformador se refrigera por aire comprimido dirigido directamente a los devanados"], "answer": 2, "explain": "“Aceite natural, aire natural” indica ausencia de bombas y ventiladores: circulación natural y convección natural al aire."}, {"id": "Q16", "q": "En el sistema de servicios auxiliares, ¿qué elemento suele ser el principal responsable de realizar la desconexión por protección en la distribución de baja tensión, una vez alimentado el cuadro desde el transformador?", "choices": ["El interruptor automático tripolar de baja tensión que actúa como elemento de corte principal en ese tramo", "El detector de presencia de tensión del compartimento de alta tensión", "El relé Buchholz del transformador de potencia", "El seccionador de puesta a tierra de la cabina de alta tensión"], "answer": 0, "explain": "En la distribución de baja tensión, el interruptor automático es el elemento con capacidad de corte que ejecuta desconexiones por protecciones. Detectores y seccionadores de puesta a tierra son de alta tensión; Buchholz es de transformadores de aceite."}, {"id": "Q17", "q": "Si el objetivo es disminuir el rizado a la salida del rectificador y mejorar la calidad de la corriente continua suministrada a la línea aérea de contacto, ¿qué componente cumple ese papel de forma más directa?", "choices": ["El seccionador de puesta a tierra del embarrado de alta tensión", "La bobina de alisamiento instalada en serie en la salida de corriente continua", "El indicador de presión del gas del compartimento de seccionamiento", "El relé de gases del transformador en baño de aceite"], "answer": 1, "explain": "La bobina de alisamiento reduce rizado y limita variaciones de corriente. Los otros elementos están ligados a protección interna del transformador o aparamenta de seccionamiento."}, {"id": "Q18", "q": "En la selección de interruptores con gas hexafluoruro de azufre, ¿qué afirmación es más equilibrada técnicamente?", "choices": ["El gas impide cualquier formación de arco, por lo que no se requiere diseño de contactos", "Ofrecen alta rigidez dieléctrica y equipos compactos, pero están condicionados por restricciones ambientales y normativas", "Son siempre la opción más barata y por eso se emplean exclusivamente en baja tensión", "Requieren necesariamente una red de aire comprimido y compresores para funcionar"], "answer": 1, "explain": "El gas ofrece excelente comportamiento dieléctrico y de corte, pero tiene impacto ambiental con regulación creciente. No es “siempre lo más barato”, no elimina el arco sin diseño, y el aire comprimido corresponde a interruptores neumáticos."}, {"id": "Q19", "q": "En un sistema de medida, ¿qué justifica el empleo de transformadores de medida (corriente y tensión) en los cuadros de instrumentación?", "choices": ["Adaptar magnitudes elevadas a niveles seguros y normalizados para instrumentación y relés, manteniendo aislamiento y precisión", "Permitir que un seccionador actúe como si fuese un interruptor", "Eliminar el rizado de la tensión continua sin necesidad de filtrado adicional", "Incrementar intencionadamente la corriente de defecto para asegurar disparos más rápidos"], "answer": 0, "explain": "Los transformadores de medida reducen y aíslan magnitudes para medida y protección. No incrementan defectos ni sustituyen filtrados ni convierten seccionadores en interruptores."}, {"id": "Q20", "q": "En el mantenimiento de sistemas de mando y control, ¿cuál es el enfoque más correcto antes de sustituir un equipo sospechoso de fallo?", "choices": ["Anular protecciones y retirar fusibles para descartar disparos falsos durante las pruebas", "Desconectar la red de tierras para evitar que aparezcan alarmas por derivaciones", "Elevar deliberadamente la tensión del transformador para reproducir el fallo bajo sobrecarga", "Revisar documentación y parámetros, comprobar registros y realizar pruebas funcionales con forzado de señales, manteniendo medidas de seguridad"], "answer": 3, "explain": "Antes de sustituir se diagnostica: registros, parámetros, pruebas funcionales. Anular protecciones o desconectar tierras es inseguro; elevar tensiones deliberadamente no es procedimiento estándar."}];
+const LS_KEY = "subest_quiz_wrongCounts_v4";
+
+let state = {
+  selected: {},
+  graded: {},
+};
+
+function getWrongCounts() {
+  try {
+    return JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+  } catch(e) {
+    return {};
+  }
+}
+function setWrongCounts(obj) {
+  localStorage.setItem(LS_KEY, JSON.stringify(obj));
+}
+function incWrong(id) {
+  const wc = getWrongCounts();
+  wc[id] = (wc[id] || 0) + 1;
+  setWrongCounts(wc);
+}
+
+function render() {
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = "";
+  const wrongCounts = getWrongCounts();
+
+  QUESTIONS.forEach((qq, idx) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.id = "card_"+qq.id;
+
+    const title = document.createElement("div");
+    const wc = wrongCounts[qq.id] || 0;
+    title.className = "qtitle";
+    title.innerHTML = `${idx+1}) ${qq.q} <span class="pill" style="float:right;">Fallos históricos: <b>${wc}</b></span>`;
+    card.appendChild(title);
+
+    const choices = document.createElement("div");
+    choices.className = "choices";
+
+    qq.choices.forEach((c, ci) => {
+      const ch = document.createElement("div");
+      ch.className = "choice";
+      ch.setAttribute("role","button");
+      ch.setAttribute("tabindex","0");
+      ch.dataset.qid = qq.id;
+      ch.dataset.ci = ci;
+      ch.innerHTML = `<b>${String.fromCharCode(65+ci)}.</b> ${c}`;
+
+      if (state.selected[qq.id] === ci) ch.classList.add("selected");
+
+      ch.addEventListener("click", () => selectChoice(qq.id, ci));
+      ch.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") selectChoice(qq.id, ci);
+      });
+
+      choices.appendChild(ch);
+    });
+    card.appendChild(choices);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+
+    const left = document.createElement("div");
+    left.className = "row";
+
+    const btnCheck = document.createElement("button");
+    btnCheck.textContent = "Corregir";
+    btnCheck.addEventListener("click", () => gradeOne(qq.id));
+    left.appendChild(btnCheck);
+
+    const btnExplain = document.createElement("button");
+    btnExplain.textContent = "Ver explicación";
+    btnExplain.addEventListener("click", () => toggleExplain(qq.id));
+    left.appendChild(btnExplain);
+
+    const right = document.createElement("div");
+    right.className = "pill";
+    right.id = "status_"+qq.id;
+    right.textContent = "Sin corregir";
+
+    meta.appendChild(left);
+    meta.appendChild(right);
+    card.appendChild(meta);
+
+    const exp = document.createElement("div");
+    exp.className = "explain";
+    exp.id = "exp_"+qq.id;
+    exp.innerHTML = `<div class="t">Explicación</div><div>${qq.explain}</div>`;
+    card.appendChild(exp);
+
+    quiz.appendChild(card);
+  });
+
+  updateTopCounts();
+}
+
+function selectChoice(qid, ci) {
+  state.selected[qid] = ci;
+  state.graded[qid] = undefined;
+  renderMarksOnly(qid);
+  updateTopCounts();
+}
+
+function renderMarksOnly(qid) {
+  const card = document.getElementById("card_"+qid);
+  if (!card) return;
+  card.querySelectorAll(".choice").forEach(ch => {
+    const ci = Number(ch.dataset.ci);
+    ch.classList.remove("selected","correct","wrong");
+    if (state.selected[qid] === ci) ch.classList.add("selected");
+  });
+  const st = document.getElementById("status_"+qid);
+  if (st) st.textContent = "Sin corregir";
+}
+
+function toggleExplain(qid) {
+  const exp = document.getElementById("exp_"+qid);
+  if (!exp) return;
+  exp.classList.toggle("show");
+}
+
+function gradeOne(qid) {
+  const qq = QUESTIONS.find(x => x.id === qid);
+  const sel = state.selected[qid];
+  if (sel === undefined) {
+    alert("Selecciona una respuesta antes de corregir.");
+    return;
+  }
+  const ok = (sel === qq.answer);
+  state.graded[qid] = ok;
+
+  const card = document.getElementById("card_"+qid);
+  card.querySelectorAll(".choice").forEach(ch => {
+    const ci = Number(ch.dataset.ci);
+    ch.classList.remove("correct","wrong");
+    if (ci === qq.answer) ch.classList.add("correct");
+    if (ci === sel && !ok) ch.classList.add("wrong");
+  });
+
+  const st = document.getElementById("status_"+qid);
+  if (st) st.textContent = ok ? "✅ Correcta" : "❌ Incorrecta";
+
+  const exp = document.getElementById("exp_"+qid);
+  exp.classList.add("show");
+
+  if (!ok) incWrong(qid);
+
+  updateTopCounts();
+}
+
+function gradeAll() {
+  QUESTIONS.forEach(q => {
+    if (state.selected[q.id] !== undefined) gradeOne(q.id);
+  });
+  updateTopCounts();
+}
+
+function updateTopCounts() {
+  let ok=0, bad=0, na=0;
+  QUESTIONS.forEach(q => {
+    if (state.selected[q.id] === undefined) na++;
+    else if (state.graded[q.id] === true) ok++;
+    else if (state.graded[q.id] === false) bad++;
+  });
+  document.getElementById("okN").textContent = ok;
+  document.getElementById("badN").textContent = bad;
+  document.getElementById("naN").textContent = na;
+}
+
+function resetAttempt() {
+  state.selected = {};
+  state.graded = {};
+  render();
+}
+
+function exportWrongCounts() {
+  const wc = getWrongCounts();
+  const blob = new Blob([JSON.stringify(wc, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "fallos_subestaciones_mas_dificil_270.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function resetWrongHistory() {
+  if (!confirm("¿Seguro que quieres borrar el historial de fallos guardado en este navegador?")) return;
+  localStorage.removeItem(LS_KEY);
+  render();
+}
+
+document.getElementById("checkAll").addEventListener("click", gradeAll);
+document.getElementById("resetQuiz").addEventListener("click", resetAttempt);
+document.getElementById("exportWrong").addEventListener("click", exportWrongCounts);
+document.getElementById("resetWrong").addEventListener("click", resetWrongHistory);
+
+render();
+</script>
+</body>
+</html>
